@@ -3,7 +3,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
 
-  // Daily payments: 22 business days per month (264 per year). Weekly: 52 per year.
+  // Daily payments: 22 business days per month (264 per year, matching 22 payments per month). Weekly: 52 per year.
   var FREQ = {
     daily:  { perYear: 264, perMonth: 22,      label: "Daily payment" },
     weekly: { perYear: 52,  perMonth: 52 / 12, label: "Weekly payment" }

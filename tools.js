@@ -16,7 +16,7 @@
     });
   }
 
-  // Daily payments: 22 business days per month (264 per year). Weekly: 52 per year.
+  // Daily payments: 22 business days per month (264 per year, matching 22 payments per month). Weekly: 52 per year.
   var FREQ = {
     daily:  { perYear: 264, perMonth: 22,      unit: "business day", label: "Daily payment" },
     weekly: { perYear: 52,  perMonth: 52 / 12, unit: "week",         label: "Weekly payment" }
@@ -241,6 +241,206 @@
     update();
   }
 
+  /* ------------------------------------------------ 5. invoice factoring */
+  function initFactoring() {
+    if (!$("fc-invoice")) return;
+    var ids = ["fc-invoice", "fc-advance", "fc-days", "fc-type", "fc-rate", "fc-period", "fc-other"];
+    var outs = ["fc-apr", "fc-advance-amt", "fc-fees", "fc-rebate", "fc-net", "fc-cost-pct", "fc-per-dollar", "fc-periods"];
+
+    function clear(msg) {
+      outs.forEach(function (o) { setText(o, "—"); });
+      $("fc-apr").setAttribute("data-level", "none");
+      setText("fc-note", "");
+      setText("fc-msg", msg || "");
+    }
+
+    function update() {
+      var inv = val("fc-invoice"), adv = val("fc-advance"), days = val("fc-days");
+      var rate = val("fc-rate"), period = val("fc-period"), other = val("fc-other");
+      if (isNaN(other)) other = 0;
+      var type = $("fc-type").value;
+      $("fc-period").disabled = (type === "flat");
+      var bad = {
+        inv: !(inv > 0), adv: !(adv >= 1 && adv <= 99), days: !(days >= 1 && days <= 365),
+        rate: !(rate >= 0 && rate <= 50), period: type !== "flat" && !(period >= 1 && period <= 365),
+        other: other < 0 || (inv > 0 && other >= inv)
+      };
+      invalid("fc-invoice", bad.inv && filled("fc-invoice"));
+      invalid("fc-advance", bad.adv && filled("fc-advance"));
+      invalid("fc-days", bad.days && filled("fc-days"));
+      invalid("fc-rate", bad.rate && filled("fc-rate"));
+      invalid("fc-period", bad.period);
+      invalid("fc-other", bad.other);
+      if (bad.inv || bad.adv || bad.days || bad.rate || bad.period || bad.other) {
+        var any = filled("fc-invoice") || filled("fc-advance") || filled("fc-days") || filled("fc-rate");
+        clear(any ? "Check your inputs: invoice above 0, advance 1% to 99%, 1 to 365 days, fee rate 0% to 50%, period 1 to 365 days." : "");
+        return;
+      }
+      var advance = inv * adv / 100, periods, fee;
+      if (type === "flat") { periods = null; fee = inv * rate / 100; }
+      else if (type === "rounded") { periods = Math.ceil(days / period); fee = inv * rate / 100 * periods; }
+      else { periods = days / period; fee = inv * rate / 100 * periods; }
+      var fees = fee + other;
+      var rebate = inv - advance - fees;
+      setText("fc-msg", "");
+      setText("fc-apr", pct(fees / advance * 365 / days * 100));
+      $("fc-apr").setAttribute("data-level", "neutral");
+      setText("fc-advance-amt", money(advance));
+      setText("fc-fees", money(fees));
+      setText("fc-rebate", money(rebate));
+      setText("fc-net", money(inv - fees));
+      setText("fc-cost-pct", pct(fees / inv * 100));
+      setText("fc-per-dollar", "$" + (fees / advance).toFixed(3));
+      setText("fc-periods", periods === null ? "One flat fee" : (type === "rounded" ? String(periods) : periods.toFixed(2)) + " × " + rate + "%");
+      setText("fc-note", rebate < 0 ? "The fees are larger than the reserve held back, so the factor would bill you for the difference." : "");
+    }
+    listen(ids, update);
+    resetButton("fc-reset", { "fc-invoice": "10000", "fc-advance": "85", "fc-days": "45", "fc-type": "rounded", "fc-rate": "1.5", "fc-period": "30", "fc-other": "0" }, update);
+    update();
+  }
+
+  /* ------------------------------------------------ 6. business loan APR with fees */
+  var LOAN_FREQ = {
+    monthly: { ppy: 12,  pm: 1,       label: "Monthly payment", unit: "month" },
+    weekly:  { ppy: 52,  pm: 52 / 12, label: "Weekly payment",  unit: "week" },
+    daily:   { ppy: 264, pm: 22,      label: "Daily payment",   unit: "business day" }
+  };
+  function initLoanApr() {
+    if (!$("bl-amount")) return;
+    var ids = ["bl-amount", "bl-rate", "bl-term", "bl-freq", "bl-fee", "bl-fixed"];
+    var outs = ["bl-apr", "bl-gap", "bl-pay", "bl-count", "bl-interest", "bl-fees", "bl-total", "bl-net", "bl-eff"];
+
+    function clear(msg) {
+      outs.forEach(function (o) { setText(o, "—"); });
+      $("bl-apr").setAttribute("data-level", "none");
+      setText("bl-msg", msg || "");
+    }
+
+    function update() {
+      var A = val("bl-amount"), rate = val("bl-rate"), term = val("bl-term");
+      var fee = val("bl-fee"), fixed = val("bl-fixed");
+      if (isNaN(fee)) fee = 0; if (isNaN(fixed)) fixed = 0;
+      var f = LOAN_FREQ[$("bl-freq").value] || LOAN_FREQ.monthly;
+      var bad = {
+        A: !(A > 0), rate: !(rate >= 0 && rate <= 100), term: !(term >= 1 && term <= 120),
+        fee: fee < 0 || fee >= 50, fixed: fixed < 0 || (A > 0 && fixed >= A)
+      };
+      invalid("bl-amount", bad.A && filled("bl-amount"));
+      invalid("bl-rate", bad.rate && filled("bl-rate"));
+      invalid("bl-term", bad.term && filled("bl-term"));
+      invalid("bl-fee", bad.fee);
+      invalid("bl-fixed", bad.fixed);
+      if (bad.A || bad.rate || bad.term || bad.fee || bad.fixed) {
+        var any = filled("bl-amount") || filled("bl-rate") || filled("bl-term");
+        clear(any ? "Check your inputs: amount above 0, rate 0% to 100%, term 1 to 120 months, fees from 0% to under 50%." : "");
+        return;
+      }
+      var n = Math.max(1, Math.round(term * f.pm));
+      var i = rate / 100 / f.ppy;
+      var pay = i === 0 ? A / n : A * i / (1 - Math.pow(1 + i, -n));
+      var fees = A * fee / 100 + fixed;
+      var net = A - fees;
+      var total = pay * n;
+      var r = solveRate(net, pay, n);
+      var apr = r * f.ppy * 100;
+      setText("bl-msg", "");
+      setText("bl-apr", pct(apr));
+      $("bl-apr").setAttribute("data-level", "neutral");
+      setText("bl-gap", (apr - rate >= 0 ? "+" : "") + (apr - rate).toFixed(1) + " pts vs. stated rate");
+      setText("bl-pay-label", f.label);
+      setText("bl-pay", money(pay));
+      setText("bl-count", n.toLocaleString("en-US") + " payments");
+      setText("bl-interest", money(total - A));
+      setText("bl-fees", money(fees));
+      setText("bl-total", money(total));
+      setText("bl-net", money(net));
+      setText("bl-eff", pct((Math.pow(1 + r, f.ppy) - 1) * 100));
+    }
+    listen(ids, update);
+    resetButton("bl-reset", { "bl-amount": "50000", "bl-rate": "12", "bl-term": "24", "bl-freq": "monthly", "bl-fee": "3", "bl-fixed": "0" }, update);
+    update();
+  }
+
+  /* ------------------------------------------------ 7. equipment lease vs buy */
+  function initLease() {
+    if (!$("lv-price")) return;
+    var ids = ["lv-price", "lv-down", "lv-apr", "lv-loan-term", "lv-lease-pay", "lv-lease-term", "lv-end", "lv-buyout", "lv-resale"];
+    var outs = ["lv-buy-out", "lv-buy-net", "lv-lease-out", "lv-lease-net", "lv-implied", "lv-loan-pay"];
+
+    function clear(msg) {
+      outs.forEach(function (o) { setText(o, "—"); });
+      setText("lv-head", "—");
+      $("lv-head").setAttribute("data-level", "none");
+      setText("lv-summary", "");
+      setText("lv-msg", msg || "");
+    }
+
+    // monthly rate r with price = L * (1 - (1 + r)^-T) / r + R * (1 + r)^-T ; returns null if below the search floor
+    function impliedRate(price, L, T, R) {
+      function pv(r) { return Math.abs(r) < 1e-12 ? L * T + R : L * (1 - Math.pow(1 + r, -T)) / r + R * Math.pow(1 + r, -T); }
+      var lo = -0.02, hi = 1, i, mid;
+      if (pv(lo) < price) return null;
+      for (i = 0; i < 300; i++) { mid = (lo + hi) / 2; if (pv(mid) > price) lo = mid; else hi = mid; }
+      return (lo + hi) / 2;
+    }
+
+    function update() {
+      var price = val("lv-price"), down = val("lv-down"), apr = val("lv-apr"), nLoan = val("lv-loan-term");
+      var L = val("lv-lease-pay"), T = val("lv-lease-term"), buyout = val("lv-buyout"), resale = val("lv-resale");
+      if (isNaN(down)) down = 0; if (isNaN(buyout)) buyout = 0; if (isNaN(resale)) resale = 0;
+      var end = $("lv-end").value === "return" ? "return" : "buy";
+      $("lv-buyout").disabled = (end === "return");
+      var bad = {
+        price: !(price > 0), down: down < 0 || down >= price, apr: !(apr >= 0 && apr <= 100),
+        nLoan: !(nLoan >= 1 && nLoan <= 120), L: !(L > 0), T: !(T >= 1 && T <= 120),
+        buyout: buyout < 0, resale: resale < 0
+      };
+      invalid("lv-price", bad.price && filled("lv-price"));
+      invalid("lv-down", bad.down);
+      invalid("lv-apr", bad.apr && filled("lv-apr"));
+      invalid("lv-loan-term", bad.nLoan && filled("lv-loan-term"));
+      invalid("lv-lease-pay", bad.L && filled("lv-lease-pay"));
+      invalid("lv-lease-term", bad.T && filled("lv-lease-term"));
+      invalid("lv-buyout", bad.buyout);
+      invalid("lv-resale", bad.resale);
+      var any = Object.keys(bad).some(function (k) { return bad[k]; });
+      if (any) {
+        var some = filled("lv-price") || filled("lv-lease-pay") || filled("lv-lease-term");
+        clear(some ? "Check your inputs: price and lease payment above 0, down payment below the price, loan rate 0% to 100%, terms of 1 to 120 months." : "");
+        return;
+      }
+      nLoan = Math.round(nLoan); T = Math.round(T);
+      var fin = price - down, i = apr / 100 / 12;
+      var pay = i === 0 ? fin / nLoan : fin * i / (1 - Math.pow(1 + i, -nLoan));
+      var paid = pay * Math.min(nLoan, T);
+      var bal = 0;
+      if (nLoan > T) bal = i === 0 ? fin - pay * T : fin * Math.pow(1 + i, T) - pay * (Math.pow(1 + i, T) - 1) / i;
+      var buyOut = down + paid + bal;
+      var buyNet = buyOut - resale;
+      var leaseOut = L * T + (end === "buy" ? buyout : 0);
+      var leaseNet = leaseOut - (end === "buy" ? resale : 0);
+      var resid = end === "buy" ? buyout : resale;
+      var rm = impliedRate(price, L, T, resid);
+
+      setText("lv-msg", "");
+      var diff = leaseNet - buyNet;
+      if (Math.abs(diff) < 1) { setText("lv-head", "About the same"); $("lv-head").setAttribute("data-level", "neutral"); }
+      else if (diff > 0) { setText("lv-head", "Buying costs " + money0(diff) + " less"); $("lv-head").setAttribute("data-level", "neutral"); }
+      else { setText("lv-head", "Leasing costs " + money0(-diff) + " less"); $("lv-head").setAttribute("data-level", "neutral"); }
+      setText("lv-buy-out", money0(buyOut));
+      setText("lv-buy-net", money0(buyNet));
+      setText("lv-lease-out", money0(leaseOut));
+      setText("lv-lease-net", money0(leaseNet));
+      setText("lv-implied", rm === null ? "Below -24%" : pct(Math.max(0, rm * 12 * 100)) + (rm < 0 ? " (or lower)" : ""));
+      setText("lv-loan-pay", money(pay) + " / month");
+      setText("lv-summary", "Over " + T + " months, buying has a net cost of " + money0(buyNet) + " and leasing " + money0(leaseNet) +
+        ". The lease works out to an implied rate of " + (rm === null ? "below zero" : pct(Math.max(0, rm * 12 * 100))) + " per year, compared with your loan rate of " + pct(apr) + ".");
+    }
+    listen(ids, update);
+    resetButton("lv-reset", { "lv-price": "60000", "lv-down": "6000", "lv-apr": "8", "lv-loan-term": "48", "lv-lease-pay": "1350", "lv-lease-term": "48", "lv-end": "buy", "lv-buyout": "5000", "lv-resale": "15000" }, update);
+    update();
+  }
+
   /* ------------------------------------------------ remember inputs and share link */
   var CALC_INPUTS = Array.prototype.slice.call(document.querySelectorAll(".calc input, .calc select")).filter(function (e) { return !!e.id; });
   var PAGE_KEY = "mca_last_" + location.pathname;
@@ -361,5 +561,8 @@
   initPayment();
   initCompare();
   initPayback();
+  initFactoring();
+  initLoanApr();
+  initLease();
   initChecklist();
 })();
