@@ -32,7 +32,7 @@
 <p class="meta">By Mike Di &middot; Updated December 23, 2026 &middot; 3 min read</p></div>
 <article class="prose">
 
-<p>Merchant cash advance providers quote a factor rate, not an APR. To compare an MCA with a bank loan, a line of credit or another offer, you need to translate it. This guide walks through the math with a real example so you can check any offer yourself.</p>
+<p>Merchant cash advance providers quote a factor rate, not an APR. To compare an MCA with a bank loan, a line of credit or another offer, you need to translate it. This guide walks through the math with a hypothetical worked example so you can estimate the cost of an offer using the same assumptions.</p>
 <h2>The example offer</h2>
 <ul>
 <li>Advance: <strong>$50,000</strong></li>
@@ -48,22 +48,22 @@ Cost    = 65,000 − 50,000 = $15,000</pre>
 <pre>Payment = 65,000 ÷ 132 = $492.42 per business day</pre>
 <h2>Step 3: The shortcut that understates the cost</h2>
 <p>A common shortcut divides the cost by the advance and annualizes it: 15,000 ÷ 50,000 = 30% over half a year, or <strong>60%</strong> a year. It is easy, but it assumes you keep the whole $50,000 for the whole six months. You do not. You hand money back every day, so the average amount you are using is much lower.</p>
-<h2>Step 4: Solve for the true periodic rate</h2>
-<p>The APR method used for loans asks: what interest rate per payment period makes the present value of all my payments equal to the money I received?</p>
+<h2>Step 4: Solve for the estimated periodic rate</h2>
+<p>This calculator uses a loan-style cash-flow method: what periodic rate makes the present value of the modeled payments equal the cash received? It is an estimate based on equal payments and the assumed payment calendar, not a promise that every provider or regulator will calculate a legally disclosed APR the same way.</p>
 <pre>Received = Σ  Payment ÷ (1 + r)^k      for k = 1 … 132</pre>
-<p>There is no simple formula for <code>r</code>, so it is solved by iteration, which is what the calculator does. For this offer the daily rate is about 0.41%. Multiply by 264 payments a year (22 a month for 12 months) and you get an APR of roughly <strong>109%</strong>. With daily compounding, the effective annual rate is about <strong>198%</strong>.</p>
-<div class="callout ok"><strong>Why the two numbers differ.</strong> The shortcut says 60%; the loan-style method says about 109%. The second is the better measure of what the money really costs because it accounts for when you pay it back.</div>
+<p>There is no simple formula for <code>r</code>, so it is solved by iteration, which is what the calculator does. For this offer the estimated daily rate is about 0.41%. Multiply by 264 modeled business-day periods a year (22 a month for 12 months) and you get a nominal annualized rate of roughly <strong>109%</strong>. Compounding that periodic rate over 264 periods gives an estimated effective annual rate of about <strong>198%</strong>.</p>
+<div class="callout ok"><strong>Why the two numbers differ.</strong> The shortcut says 60%; this cash-flow model says about 109% nominal annualized. The model is more informative than the flat shortcut because it accounts for the timing of repayments. It remains an estimate; it is not necessarily the APR that a provider must disclose under a particular state's law.</div>
 <h2>Step 5: Add the fees</h2>
 <p>If the funder deducts a 5% fee from the advance, you receive $47,500 but still repay $65,000. The same payments now buy less money, so the estimated APR rises from about 109% to about <strong>132%</strong>. Always compare offers on the money you actually receive.</p>
 <h2>Daily vs. weekly payments</h2>
 <p>Switching the same deal to weekly payments of $2,500 gives an APR of about 107%. It is similar because the total payback and term are the same; the schedule only shifts the timing slightly.</p>
-<h2>Typical results at a glance</h2>
+<h2>Illustrative results at a glance</h2>
 <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Factor rate</th><th class="num">3 months</th><th class="num">6 months</th><th class="num">9 months</th><th class="num">12 months</th></tr></thead><tbody><tr><th scope="row">1.15</th><td class="num hi">113%</td><td class="num mid">57%</td><td class="num mid">38%</td><td class="num ">29%</td></tr><tr><th scope="row">1.20</th><td class="num hi">149%</td><td class="num mid">75%</td><td class="num mid">50%</td><td class="num mid">38%</td></tr><tr><th scope="row">1.30</th><td class="num hi">217%</td><td class="num hi">109%</td><td class="num mid">73%</td><td class="num mid">55%</td></tr><tr><th scope="row">1.40</th><td class="num hi">283%</td><td class="num hi">142%</td><td class="num mid">95%</td><td class="num mid">71%</td></tr><tr><th scope="row">1.50</th><td class="num hi">346%</td><td class="num hi">174%</td><td class="num hi">116%</td><td class="num mid">87%</td></tr></tbody></table></div><p class="cap">Estimated APR for daily payments (22 per month), no upfront fees. Illustrative only; your contract will differ.</p>
 <h2>Limits of any estimate</h2>
 <ul>
 <li>If repayment is a percentage of sales, the real payment schedule will vary.</li>
 <li>Extra fees, renewals or early-payoff terms change the math.</li>
-<li>Providers and regulators may use specific methods for the APR they disclose, so numbers can differ slightly from ours.</li>
+<li>Providers and regulators may use specific methods for any APR they are required to disclose. Their figures may differ from this estimate because of payment timing, covered fees, day-count rules and the applicable disclosure method.</li>
 </ul>
 <div class="cta"><h3>Run your own numbers</h3><p>Plug your offer into the free calculator and see the estimated APR in seconds. Also try the <a href="/payment-calculator">payment calculator</a>, the <a href="/mca-vs-loan-calculator">MCA vs. loan calculator</a> and the <a href="/payback-period-calculator">payback period calculator</a>.</p><a class="btn primary" href="/">Open the APR calculator</a></div>
 <div class="callout"><strong>Educational information only.</strong> This is not financial or legal advice. Terms, fees and rules vary by provider and state, so read your contract and consider speaking with a qualified professional.</div>
