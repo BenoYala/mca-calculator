@@ -321,18 +321,20 @@
       var fee = val("bl-fee"), fixed = val("bl-fixed");
       if (isNaN(fee)) fee = 0; if (isNaN(fixed)) fixed = 0;
       var f = LOAN_FREQ[$("bl-freq").value] || LOAN_FREQ.monthly;
+      var totalFees = A * fee / 100 + fixed;
       var bad = {
         A: !(A > 0), rate: !(rate >= 0 && rate <= 100), term: !(term >= 1 && term <= 120),
-        fee: fee < 0 || fee >= 50, fixed: fixed < 0 || (A > 0 && fixed >= A)
+        fee: fee < 0 || fee >= 50, fixed: fixed < 0 || (A > 0 && fixed >= A),
+        totalFees: A > 0 && totalFees >= A
       };
       invalid("bl-amount", bad.A && filled("bl-amount"));
       invalid("bl-rate", bad.rate && filled("bl-rate"));
       invalid("bl-term", bad.term && filled("bl-term"));
       invalid("bl-fee", bad.fee);
-      invalid("bl-fixed", bad.fixed);
-      if (bad.A || bad.rate || bad.term || bad.fee || bad.fixed) {
+      invalid("bl-fixed", bad.fixed || bad.totalFees);
+      if (bad.A || bad.rate || bad.term || bad.fee || bad.fixed || bad.totalFees) {
         var any = filled("bl-amount") || filled("bl-rate") || filled("bl-term");
-        clear(any ? "Check your inputs: amount above 0, rate 0% to 100%, term 1 to 120 months, fees from 0% to under 50%." : "");
+        clear(any ? "Check your inputs: amount above 0, rate 0% to 100%, term 1 to 120 months, origination fee 0% to under 50%, and total fees below the loan amount." : "");
         return;
       }
       var n = Math.max(1, Math.round(term * f.pm));
