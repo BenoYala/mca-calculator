@@ -433,10 +433,10 @@
       setText("lv-buy-net", money0(buyNet));
       setText("lv-lease-out", money0(leaseOut));
       setText("lv-lease-net", money0(leaseNet));
-      setText("lv-implied", rm === null ? "Below -24%" : pct(rm * 12 * 100));
+      setText("lv-implied", rm === null ? "Below -24% (outside model range)" : pct(rm * 12 * 100));
       setText("lv-loan-pay", money(pay) + " / month");
       setText("lv-summary", "Over " + T + " months, buying has a net cost of " + money0(buyNet) + " and leasing " + money0(leaseNet) +
-        ". The lease works out to an implied rate of " + (rm === null ? "below -24%" : pct(rm * 12 * 100)) + " per year, compared with your loan rate of " + pct(apr) + ".");
+        ". The lease works out to an implied rate of " + (rm === null ? "below -24% (outside model range)" : pct(rm * 12 * 100)) + " per year, compared with your loan rate of " + pct(apr) + ".");
     }
     listen(ids, update);
     resetButton("lv-reset", { "lv-price": "60000", "lv-down": "6000", "lv-apr": "8", "lv-loan-term": "48", "lv-lease-pay": "1350", "lv-lease-term": "48", "lv-end": "buy", "lv-buyout": "5000", "lv-resale": "15000" }, update);
