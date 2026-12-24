@@ -278,3 +278,28 @@ footer a{transition:color .18s ease}
   a,button,.btn,.gcard,.step,.stat,.related a{transition:none!important}
 }
 
+
+
+/* Directory pages: clear paths through the tool and guide library */
+.directory-hero{padding-bottom:24px}
+.directory-trust{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:20px auto 0}
+.directory-trust span{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:99px;padding:6px 12px;color:var(--mut);font-size:.8rem;font-weight:600}
+.directory-nav{position:sticky;top:66px;z-index:10;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px;margin:0 auto 30px;border:1px solid rgba(38,52,77,.8);border-radius:16px;background:rgba(10,16,32,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.directory-nav a{padding:8px 14px;border:1px solid transparent;border-radius:99px;color:var(--mut);text-decoration:none;font-size:.88rem;font-weight:700}
+.directory-nav a:hover,.directory-nav a:focus-visible{color:var(--text);border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.07)}
+.directory-group{padding:12px 0 30px;scroll-margin-top:130px}
+.directory-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px}
+.directory-heading .sec-sub{margin-bottom:0;max-width:700px}
+.directory-kicker{display:block;color:var(--acc);font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.directory-count{flex:none;border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:var(--mut);font-size:.78rem;font-weight:700}
+.directory-group .gcard{min-height:190px;display:flex;flex-direction:column;align-items:flex-start}
+.directory-group .gcard .more{margin-top:auto;padding-top:14px}
+.directory-cta{max-width:760px;margin:12px auto 0}
+@media(max-width:600px){
+ .directory-nav{top:58px;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap}
+ .directory-nav a{white-space:nowrap}
+ .directory-heading{align-items:flex-start}
+ .directory-count{margin-top:4px}
+ .directory-group .gcard{min-height:0}
+}
+
