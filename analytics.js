@@ -28,8 +28,7 @@
     analytics_storage: "denied",
     functionality_storage: "granted",
     security_storage: "granted",
-    wait_for_update: 500
-  }, {
+    wait_for_update: 500,
     region: [
       "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
       "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU",
