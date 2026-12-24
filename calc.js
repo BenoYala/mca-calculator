@@ -248,6 +248,43 @@
     else fallbackCopy(url, done);
   });
 
+
+  /* ---------------- printable offer report (local-only MVP) ---------------- */
+  var reportBtn = $("report");
+  function reportEscape(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+  function buildReport() {
+    if (!current) { say("Enter valid offer details before creating a report."); return; }
+    var c = current, r = c.res, name = ($("offer-name").value || "MCA offer").trim();
+    var rows = schedule(r, c.months, FREQ[c.freq].perMonth);
+    var fmt = function (n) { return "$" + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); };
+    var rate = function (n) { return (n >= 1000 ? Math.round(n).toLocaleString("en-US") : n.toFixed(1)) + "%"; };
+    var scheduleRows = rows.map(function (row) {
+      return "<tr><td>" + row.m + "</td><td>" + row.count + "</td><td>" + fmt(row.paid) + "</td><td>" + fmt(row.princ) + "</td><td>" + fmt(row.cost) + "</td><td>" + fmt(row.bal) + "</td></tr>";
+    }).join("");
+    var now = new Date();
+    var stamp = now.toLocaleString("en-US", {dateStyle:"medium", timeStyle:"short", timeZone:"UTC"}) + " UTC";
+    var paymentLabel = c.freq === "daily" ? "business days" : "weeks";
+    var popup = window.open("", "_blank");
+    if (!popup) { say("Allow pop-ups for this site, then create the report again."); return; }
+    var doc = "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>MCA Offer Analysis - " + reportEscape(name) + "</title><style>" +
+      "body{font:14px/1.5 Arial,sans-serif;color:#172033;margin:36px auto;max-width:900px;padding:0 24px}h1{font-size:26px;margin:0}h2{font-size:17px;margin:26px 0 8px;border-bottom:1px solid #ccd3df;padding-bottom:6px}.muted{color:#596579}.top{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #1c9b78;padding-bottom:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.card{border:1px solid #d7deea;border-radius:8px;padding:12px}.card span{display:block;color:#596579;font-size:12px}.card strong{font-size:20px}.highlight{background:#f0f8f5}.big{font-size:32px;color:#13795b;font-weight:700}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:8px 6px;border-bottom:1px solid #dfe4ec;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#f3f6fa}.note{background:#f4f6f9;padding:12px;border-radius:8px;font-size:12px}.actions{margin:20px 0}.actions button{padding:10px 16px;background:#13795b;color:#fff;border:0;border-radius:6px;font-weight:bold}@media(max-width:600px){body{margin:16px auto;padding:0 12px}.grid{grid-template-columns:repeat(2,1fr)}.big{font-size:26px}}@media print{body{margin:0;max-width:none}.actions{display:none}.card,.note{break-inside:avoid}h2{break-after:avoid}table{break-inside:auto}tr{break-inside:avoid} @page{size:letter;margin:14mm}}" +
+      "</style></head><body><div class='top'><div><div class='muted'>MCA APR · OFFER ANALYSIS</div><h1>" + reportEscape(name) + "</h1><div class='muted'>Prepared " + reportEscape(stamp) + "</div></div><div class='muted'>Illustrative estimate<br>Not a lender quote</div></div>" +
+      "<h2>Estimated cost</h2><div class='big'>" + rate(r.apr) + " estimated APR</div><div class='grid'>" +
+      "<div class='card'><span>Net funds received</span><strong>" + fmt(r.net) + "</strong></div><div class='card'><span>Total payback</span><strong>" + fmt(r.payback) + "</strong></div><div class='card'><span>Total financing cost</span><strong>" + fmt(r.cost) + "</strong></div>" +
+      "<div class='card'><span>Scheduled payment</span><strong>" + fmt(r.pay) + "</strong></div><div class='card'><span>Number of payments</span><strong>" + r.n + "</strong></div><div class='card'><span>Effective annual rate</span><strong>" + rate(r.eff) + "</strong></div>" +
+      "</div><h2>Offer inputs</h2><table><tbody><tr><th>Advance amount before fees</th><td>" + fmt(c.amount) + "</td></tr><tr><th>Factor rate</th><td>" + c.factor.toFixed(3) + "</td></tr><tr><th>Term</th><td>" + c.months + " months</td></tr><tr><th>Upfront fees</th><td>" + c.fee.toFixed(2) + "% (" + fmt(c.amount*c.fee/100) + ")</td></tr><tr><th>Payment frequency</th><td>" + (c.freq==="daily"?"Daily":"Weekly") + "</td></tr><tr><th>Cost per $1 received</th><td>$" + r.perDollar.toFixed(2) + "</td></tr><tr><th>Flat annualized cost (not APR)</th><td>" + rate(r.flat) + "</td></tr></tbody></table>" +
+      "<h2>Estimated repayment schedule</h2><p class='muted'>Monthly allocation using the calculator's equal-payment model. The principal/cost split is an accounting estimate, not the contract's legal balance.</p><table><thead><tr><th>Month</th><th>Payments</th><th>Total paid</th><th>Principal</th><th>Estimated cost</th><th>Remaining balance</th></tr></thead><tbody>" + scheduleRows + "</tbody></table>" +
+      "<h2>Method and limitations</h2><div class='note'>This estimate assumes equal payments and solves for the periodic rate that makes the present value of the payments equal to net funds received after upfront fees. Daily payments assume 22 business days per month (264 per year); weekly payments assume 52 per year. Actual costs may differ if payments vary with sales, dates differ, additional fees apply, or the contract uses different terms. Review the agreement and obtain the complete fee and payment schedule before making a decision. This report is educational and is not financial, legal, tax, or lending advice. Calculations run in your browser; this report is generated locally and is not uploaded to MCA APR.</div>" +
+      "<div class='actions'><button onclick='window.print()'>Print / Save as PDF</button></div><p class='muted'>mca-apr.com · Generated locally in your browser</p></body></html>";
+    popup.document.open(); popup.document.write(doc); popup.document.close();
+    say("Report opened. Choose Print, then Save as PDF.");
+  }
+  if (reportBtn) reportBtn.addEventListener("click", buildReport);
+
   /* ---------------- saved offers ---------------- */
   var offers = [];
   function loadOffers() { var o = readStore(OFFERS_KEY); offers = Array.isArray(o) ? o : []; }
